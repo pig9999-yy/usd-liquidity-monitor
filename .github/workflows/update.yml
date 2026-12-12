@@ -1,0 +1,36 @@
+name: Update Liquidity Monitor
+
+on:
+  schedule:
+    # 每天 UTC 23:00 自动运行（北京时间次日 07:00）
+    - cron: "0 23 * * 1-5"
+  workflow_dispatch: # 允许在 GitHub Actions 页面手动点击运行
+
+permissions:
+  contents: write # 允许脚本将更新后的 README 和图表推送回仓库
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run liquidity monitor script
+        run: python liquidity_monitor.py
+
+      - name: Commit and push updates
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add README.md liquidity_chart.png
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update liquidity data $(date -u +'%Y-%m-%d')"
+          git push
