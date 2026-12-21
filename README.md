@@ -1,6 +1,6 @@
 # US Dollar Liquidity Monitor
 
-> Last Updated: `2026-12-21 14:46 UTC` | Data Source: FRED & FINRA
+> Last Updated: `2026-12-21 14:55 UTC` | Data Source: FRED & FINRA
 > Documentation: **[Metrics & Methodology Guide](./METRICS_GUIDE.md)** | Micro Depth Check: [CME Liquidity Tool](https://www.cmegroup.com/liquiditytool)
 
 ## 1. Core Alert Dashboard
@@ -20,13 +20,13 @@
 
 ## 2. Broad Liquidity & Leverage (BofA-Style)
 
-> M2 Obs: `2026-10-01` | FINRA Source: `unavailable` (Latest: `N/A`)
+> M2 Obs: `2026-10-01` | FINRA Source: `cache` (Latest: `2026-11`)
 
 | Metric | Latest Value | Momentum / Drawdown | Status | Obs Month |
 | :--- | :---: | :---: | :---: | :---: |
 | **US M2 Money Supply (`M2SL`)** | `$23.53 T` | YoY `+5.89%` / 6M Ann. `+7.21%` | 🟢 Expanding | 2026-10 |
-| **FINRA Margin Debt** | `N/A` | YoY `N/A` (vs 12M Pk: `N/A`) | ⚪ N/A | N/A |
-| **Margin Debt / US M2 Ratio** | `N/A` | `(FINRA $M / 1000) / M2SL $B × 100` | 📊 Leverage | N/A |
+| **FINRA Margin Debt** | `$1,360.7 B` | YoY `+12.06%` (vs 12M Pk: `-41.6 pp`) | 🟡 Decelerating | 2026-11 |
+| **Margin Debt / US M2 Ratio** | `6.15%` | `(FINRA $M / 1000) / M2SL $B × 100` | 📊 Leverage | 2026-10 |
 
 *Unit alignment note: FINRA reports debit balances in **USD Millions** (`$M`), while FRED `M2SL` is reported in **USD Billions** (`$B`). We divide FINRA debit balances by `1,000` to convert to `$B` before dividing by `M2SL`.*
 
