@@ -30,8 +30,6 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python -u liquidity_monitor.py
 
-        run: python -u liquidity_monitor.py
-
       - name: Commit and push updates
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
