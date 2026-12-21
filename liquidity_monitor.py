@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import datetime
 import io
 import os
@@ -21,6 +22,9 @@ HEADERS = {
 FINRA_MARGIN_XLSX_URL = "https://www.finra.org/sites/default/files/2021-03/margin-statistics.xlsx"
 FINRA_MARGIN_PAGE_URL = "https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics"
 FINRA_CACHE_PATH = os.path.join("data", "finra_margin_cache.csv")
+FRED_CACHE_DIR = os.path.join("data", "fred_cache")
+FRED_TIMEOUT = 10
+FRED_RETRIES = 2
 
 # 1. Define existing 16 FRED series to fetch (unchanged)
 FRED_SERIES = {
@@ -43,13 +47,91 @@ FRED_SERIES = {
 }
 
 
-def fetch_fred_series(series_id: str, start_date: str, retries: int = 3) -> pd.Series:
-    """Fetch public CSV data directly from FRED with retries and User-Agent."""
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
+def _save_fred_cache(series_id: str, s: pd.Series, cache_dir: str = FRED_CACHE_DIR) -> None:
+    """Persist a successfully fetched FRED series to local CSV cache."""
+    if s is None or s.empty:
+        return
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+        cache_path = os.path.join(cache_dir, f"{series_id}.csv")
+        out = pd.DataFrame({"date": s.index, "value": s.values})
+        out.to_csv(cache_path, index=False)
+    except Exception as exc:
+        print(f"[WARN] Failed to save FRED cache for {series_id}: {exc}")
+
+
+def _load_fred_cache(series_id: str, cache_dir: str = FRED_CACHE_DIR) -> pd.Series:
+    """Load a cached FRED series from local CSV if live fetch fails."""
+    cache_path = os.path.join(cache_dir, f"{series_id}.csv")
+    if not os.path.exists(cache_path):
+        return pd.Series(dtype=float)
+    try:
+        df = pd.read_csv(cache_path)
+        if df.empty or len(df.columns) < 2:
+            return pd.Series(dtype=float)
+        date_col, val_col = df.columns[0], df.columns[1]
+        df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
+        df[val_col] = pd.to_numeric(df[val_col], errors="coerce")
+        df = df.dropna(subset=[date_col, val_col]).sort_values(date_col)
+        s = df.set_index(date_col)[val_col]
+        if not s.empty:
+            print(f"[WARN] Using cached FRED data for {series_id} ({len(s)} rows).")
+        return s
+    except Exception as exc:
+        print(f"[WARN] Failed to load FRED cache for {series_id}: {exc}")
+        return pd.Series(dtype=float)
+
+
+def fetch_fred_series(
+    series_id: str,
+    start_date: str,
+    retries: int = FRED_RETRIES,
+    timeout: int = FRED_TIMEOUT,
+    cache_dir: str = FRED_CACHE_DIR,
+) -> pd.Series:
+    """Fetch FRED series: JSON API first (FRED_API_KEY), CSV fallback, then local cache."""
+    api_key = os.environ.get("FRED_API_KEY", "").strip()
     last_exc = None
+
+    # 1. Primary: Official FRED JSON API when FRED_API_KEY is configured
+    if api_key:
+        api_url = "https://api.stlouisfed.org/fred/series/observations"
+        params = {
+            "series_id": series_id,
+            "api_key": api_key,
+            "file_type": "json",
+            "observation_start": start_date,
+        }
+        for attempt in range(1, retries + 1):
+            try:
+                resp = requests.get(api_url, params=params, headers=HEADERS, timeout=timeout)
+                resp.raise_for_status()
+                obs = resp.json().get("observations", [])
+                rows = [
+                    (o.get("date"), o.get("value"))
+                    for o in obs
+                    if o.get("value") not in (None, "", ".")
+                ]
+                if not rows:
+                    raise ValueError(f"Empty JSON observations returned for {series_id}")
+                df = pd.DataFrame(rows, columns=["date", "value"])
+                df["date"] = pd.to_datetime(df["date"], errors="coerce")
+                df["value"] = pd.to_numeric(df["value"], errors="coerce")
+                df = df.dropna(subset=["date", "value"]).sort_values("date")
+                s = df.set_index("date")["value"]
+                _save_fred_cache(series_id, s, cache_dir=cache_dir)
+                return s
+            except Exception as exc:
+                last_exc = exc
+                print(f"[WARN] FRED API {series_id} attempt {attempt}/{retries} failed: {exc}")
+                if attempt < retries:
+                    time.sleep(attempt)
+
+    # 2. Secondary fallback: Public FRED CSV endpoint
+    csv_url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
     for attempt in range(1, retries + 1):
         try:
-            resp = requests.get(url, headers=HEADERS, timeout=30)
+            resp = requests.get(csv_url, headers=HEADERS, timeout=timeout)
             resp.raise_for_status()
             df = pd.read_csv(io.StringIO(resp.text))
             if df.empty or len(df.columns) < 2:
@@ -58,13 +140,20 @@ def fetch_fred_series(series_id: str, start_date: str, retries: int = 3) -> pd.S
             df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
             df[val_col] = pd.to_numeric(df[val_col], errors="coerce")
             df = df.dropna(subset=[date_col, val_col]).sort_values(date_col)
-            return df.set_index(date_col)[val_col]
+            s = df.set_index(date_col)[val_col]
+            _save_fred_cache(series_id, s, cache_dir=cache_dir)
+            return s
         except Exception as exc:
             last_exc = exc
-            print(f"[WARN] FRED {series_id} attempt {attempt}/{retries} failed: {exc}")
+            print(f"[WARN] FRED CSV {series_id} attempt {attempt}/{retries} failed: {exc}")
             if attempt < retries:
-                time.sleep(2 * attempt)
-    raise RuntimeError(f"FRED {series_id} failed after {retries} attempts: {last_exc}")
+                time.sleep(attempt)
+
+    # 3. Tertiary fallback: Local CSV cache (prevents aborting the whole workflow)
+    cached = _load_fred_cache(series_id, cache_dir=cache_dir)
+    if not cached.empty:
+        return cached
+    raise RuntimeError(f"FRED {series_id} failed (no cache available): {last_exc}")
 
 
 def parse_finra_margin_excel(content: bytes) -> pd.DataFrame:
@@ -464,11 +553,11 @@ def build_readme(
         "",
         "*Unit alignment note: FINRA reports debit balances in **USD Millions** (`$M`), while FRED `M2SL` is reported in **USD Billions** (`$B`). We divide FINRA debit balances by `1,000` to convert to `$B` before dividing by `M2SL`.*",
         "",
-        "![Broad Liquidity & Leverage Chart](./m2_margin_chart.png)",
+        "[./m2_margin_chart.png]",
         "",
         "## 3. 12-Month Liquidity Trends",
         "",
-        "![Liquidity Chart](./liquidity_chart.png)",
+        "[./liquidity_chart.png]",
         "",
         "## 4. Raw FRED Data Breakdown",
         "",
@@ -490,15 +579,21 @@ def main():
     raw_data = {}
     latest_dates = {}
 
-    for sid in FRED_SERIES:
-        try:
-            s = fetch_fred_series(sid, start_date)
-            raw_data[sid] = s
-            latest_dates[sid] = s.index[-1].strftime("%Y-%m-%d") if not s.empty else "N/A"
-        except Exception as e:
-            print(f"[Error] Failed to fetch {sid}: {e}")
-            raw_data[sid] = pd.Series(dtype=float)
-            latest_dates[sid] = "Error"
+    def _fetch_one(sid: str):
+        return sid, fetch_fred_series(sid, start_date)
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = {executor.submit(_fetch_one, sid): sid for sid in FRED_SERIES}
+        for future in as_completed(futures):
+            sid = futures[future]
+            try:
+                _, s = future.result()
+                raw_data[sid] = s
+                latest_dates[sid] = s.index[-1].strftime("%Y-%m-%d") if not s.empty else "N/A"
+            except Exception as e:
+                print(f"[Error] Failed to fetch {sid}: {e}")
+                raw_data[sid] = pd.Series(dtype=float)
+                latest_dates[sid] = "Error"
 
     # Merge and forward-fill to align daily and weekly series
     df = pd.DataFrame(raw_data).sort_index().ffill()
