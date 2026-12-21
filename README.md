@@ -1,6 +1,6 @@
 # US Dollar Liquidity Monitor
 
-> Last Updated: `2026-12-21 14:30 UTC` | Data Source: FRED & FINRA
+> Last Updated: `2026-12-21 14:46 UTC` | Data Source: FRED & FINRA
 > Documentation: **[Metrics & Methodology Guide](./METRICS_GUIDE.md)** | Micro Depth Check: [CME Liquidity Tool](https://www.cmegroup.com/liquiditytool)
 
 ## 1. Core Alert Dashboard
@@ -16,7 +16,7 @@
 | **Standing Repo Facility (SRF)** | `$0.00 B` | 🟢 Normal | Normally $0; elevated usage indicates acute funding stress |
 | **Central Bank Swaps (SWPT)** | `$0.11 B` | 🟢 Normal | Sudden spikes signal an offshore USD funding squeeze |
 | **US High Yield OAS** | `3.71%` | 🟢 Normal | >5.0% reflects broad credit contraction & risk aversion |
-| **S&P 500 VIX (Depth Proxy)** | `20.38` | 🟡 Watch | Strongly negatively correlated with ES futures book depth |
+| **S&P 500 VIX (Depth Proxy)** | `17.39` | 🟢 Normal | Strongly negatively correlated with ES futures book depth |
 
 ## 2. Broad Liquidity & Leverage (BofA-Style)
 
@@ -55,4 +55,4 @@
 | `CPFF` | 3M Commercial Paper - Fed Funds Spread (%) | `0.18` | 2026-12-17 |
 | `BAMLH0A0HYM2` | US High Yield OAS (%) | `3.71` | 2026-12-17 |
 | `DTWEXBGS` | Nominal Broad US Dollar Index | `125.16` | 2026-12-11 |
-| `VIXCLS` | CBOE Volatility Index (VIX) | `20.38` | 2026-12-17 |
+| `VIXCLS` | CBOE Volatility Index (VIX) | `17.39` | 2026-12-18 |
