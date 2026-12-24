@@ -1,6 +1,6 @@
 # US Dollar Liquidity Monitor
 
-> Last Updated: `2026-12-23 03:02 UTC` | Data Source: FRED & FINRA
+> Last Updated: `2026-12-24 02:59 UTC` | Data Source: FRED & FINRA
 > Documentation: **[Metrics & Methodology Guide](./METRICS_GUIDE.md)** | Micro Depth Check: [CME Liquidity Tool](https://www.cmegroup.com/liquiditytool)
 
 ## 1. Core Alert Dashboard
@@ -8,15 +8,15 @@
 | Metric | Latest Value | Status | Signal Interpretation |
 | :--- | :---: | :---: | :--- |
 | **SOFR - IORB Spread** | `2.0 bps` | 🟡 Watch | Turning positive signals cash scarcity / dealer balance sheet congestion |
-| **SOFR - TGCR Spread** | `3.0 bps` | 🟢 Normal | >5 bps indicates funding tiering for non-bank institutions |
+| **SOFR - TGCR Spread** | `2.0 bps` | 🟢 Normal | >5 bps indicates funding tiering for non-bank institutions |
 | **EFFR - IORB Spread** | `-1.0 bps` | 🟡 Watch | Approaching 0 bps signals bank reserve scarcity |
-| **SOFR Tail Spread (99th-1st)** | `12.0 bps` | 🟢 Normal | Captures tail funding stress in the repo market |
+| **SOFR Tail Spread (99th-1st)** | `13.0 bps` | 🟢 Normal | Captures tail funding stress in the repo market |
 | **Bank Reserve Balances** | `$3.00 T` | 🔴 Alert | Below $3.0T enters the reserve scarcity watch zone |
-| **Fed Net Liquidity** | `$5899.7 B` | 📊 Level | Total Assets - TGA - ON RRP |
+| **Fed Net Liquidity** | `$5898.6 B` | 📊 Level | Total Assets - TGA - ON RRP |
 | **Standing Repo Facility (SRF)** | `$0.00 B` | 🟢 Normal | Normally $0; elevated usage indicates acute funding stress |
 | **Central Bank Swaps (SWPT)** | `$0.11 B` | 🟢 Normal | Sudden spikes signal an offshore USD funding squeeze |
-| **US High Yield OAS** | `3.57%` | 🟢 Normal | >5.0% reflects broad credit contraction & risk aversion |
-| **S&P 500 VIX (Depth Proxy)** | `17.00` | 🟢 Normal | Strongly negatively correlated with ES futures book depth |
+| **US High Yield OAS** | `3.58%` | 🟢 Normal | >5.0% reflects broad credit contraction & risk aversion |
+| **S&P 500 VIX (Depth Proxy)** | `17.35` | 🟢 Normal | Strongly negatively correlated with ES futures book depth |
 
 ## 2. Broad Liquidity & Leverage (BofA-Style)
 
@@ -40,19 +40,19 @@
 
 | FRED Series ID | Indicator Name | Latest Value | Observation Date |
 | :--- | :--- | :---: | :---: |
-| `EFFR` | Effective Federal Funds Rate (EFFR) | `4.14` | 2026-12-21 |
-| `SOFR` | Secured Overnight Financing Rate (SOFR) | `4.17` | 2026-12-21 |
-| `TGCRRATE` | Tri-Party General Collateral Rate (TGCR) | `4.14` | 2026-12-21 |
-| `IORB` | Interest on Reserve Balances (IORB) | `4.15` | 2026-12-23 |
-| `SOFR99` | SOFR 99th Percentile Rate | `4.24` | 2026-12-21 |
-| `SOFR1` | SOFR 1st Percentile Rate | `4.12` | 2026-12-21 |
+| `EFFR` | Effective Federal Funds Rate (EFFR) | `4.14` | 2026-12-22 |
+| `SOFR` | Secured Overnight Financing Rate (SOFR) | `4.17` | 2026-12-22 |
+| `TGCRRATE` | Tri-Party General Collateral Rate (TGCR) | `4.15` | 2026-12-22 |
+| `IORB` | Interest on Reserve Balances (IORB) | `4.15` | 2026-12-28 |
+| `SOFR99` | SOFR 99th Percentile Rate | `4.25` | 2026-12-22 |
+| `SOFR1` | SOFR 1st Percentile Rate | `4.12` | 2026-12-22 |
 | `WALCL` | Fed Total Assets ($ Millions) | `6,749,679.00` | 2026-12-16 |
 | `WTREGEN` | Treasury General Account / TGA ($ Millions) | `849,676.00` | 2026-12-16 |
-| `RRPONTSYD` | Overnight Reverse Repo / ON RRP ($ Billions) | `0.26` | 2026-12-22 |
+| `RRPONTSYD` | Overnight Reverse Repo / ON RRP ($ Billions) | `1.42` | 2026-12-23 |
 | `WRESBAL` | Bank Reserve Balances ($ Millions) | `2,995,713.00` | 2026-12-16 |
-| `RPONTSYD` | Standing Repo Facility / SRF ($ Billions) | `0.00` | 2026-12-22 |
+| `RPONTSYD` | Standing Repo Facility / SRF ($ Billions) | `0.00` | 2026-12-23 |
 | `SWPT` | Central Bank Liquidity Swaps ($ Millions) | `114.00` | 2026-12-16 |
-| `CPFF` | 3M Commercial Paper - Fed Funds Spread (%) | `0.18` | 2026-12-17 |
-| `BAMLH0A0HYM2` | US High Yield OAS (%) | `3.57` | 2026-12-21 |
+| `CPFF` | 3M Commercial Paper - Fed Funds Spread (%) | `0.25` | 2026-12-22 |
+| `BAMLH0A0HYM2` | US High Yield OAS (%) | `3.58` | 2026-12-22 |
 | `DTWEXBGS` | Nominal Broad US Dollar Index | `125.88` | 2026-12-18 |
-| `VIXCLS` | CBOE Volatility Index (VIX) | `17.00` | 2026-12-21 |
+| `VIXCLS` | CBOE Volatility Index (VIX) | `17.35` | 2026-12-22 |
