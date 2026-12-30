@@ -1,6 +1,6 @@
 # US Dollar Liquidity Monitor
 
-> Last Updated: `2026-12-30 14:35 UTC` | Data Source: FRED & FINRA
+> Last Updated: `2026-12-30 14:40 UTC` | Data Source: FRED & FINRA
 > Documentation: **[Metrics & Methodology Guide](./METRICS_GUIDE.md)** | Micro Depth Check: [CME Liquidity Tool](https://www.cmegroup.com/liquiditytool)
 
 ## 1. Core Alert Dashboard
@@ -16,7 +16,7 @@
 | **Standing Repo Facility (SRF)** | `$0.00 B` | 🟢 Normal | Normally $0; elevated usage indicates acute funding stress |
 | **Central Bank Swaps (SWPT)** | `$0.35 B` | 🟢 Normal | Sudden spikes signal an offshore USD funding squeeze |
 | **US High Yield OAS** | `3.51%` | 🟢 Normal | >5.0% reflects broad credit contraction & risk aversion |
-| **S&P 500 VIX (Depth Proxy)** | `15.43` | 🟢 Normal | Strongly negatively correlated with ES futures book depth |
+| **S&P 500 VIX (Depth Proxy)** | `15.55` | 🟢 Normal | Strongly negatively correlated with ES futures book depth |
 
 ## 2. Broad Liquidity & Leverage (BofA-Style)
 
@@ -30,11 +30,11 @@
 
 *Unit alignment note: FINRA reports debit balances in **USD Millions** (`$M`), while FRED `M2SL` is reported in **USD Billions** (`$B`). We divide FINRA debit balances by `1,000` to convert to `$B` before dividing by `M2SL`.*
 
-[./m2_margin_chart.png]
+![M2 Margin Chart](./m2_margin_chart.png)
 
 ## 3. 12-Month Liquidity Trends
 
-[./liquidity_chart.png]
+![Liquidity Chart](./liquidity_chart.png)
 
 ## 4. Raw FRED Data Breakdown
 
@@ -55,4 +55,4 @@
 | `CPFF` | 3M Commercial Paper - Fed Funds Spread (%) | `0.15` | 2026-12-23 |
 | `BAMLH0A0HYM2` | US High Yield OAS (%) | `3.51` | 2026-12-29 |
 | `DTWEXBGS` | Nominal Broad US Dollar Index | `125.37` | 2026-12-24 |
-| `VIXCLS` | CBOE Volatility Index (VIX) | `15.43` | 2026-12-28 |
+| `VIXCLS` | CBOE Volatility Index (VIX) | `15.55` | 2026-12-29 |
