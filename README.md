@@ -1,6 +1,6 @@
 # US Dollar Liquidity Monitor
 
-> Last Updated: `2027-01-01 03:28 UTC` | Data Source: FRED & FINRA
+> Last Updated: `2027-01-02 03:02 UTC` | Data Source: FRED & FINRA
 > Documentation: **[Metrics & Methodology Guide](./METRICS_GUIDE.md)** | Micro Depth Check: [CME Liquidity Tool](https://www.cmegroup.com/liquiditytool)
 
 ## 1. Core Alert Dashboard
